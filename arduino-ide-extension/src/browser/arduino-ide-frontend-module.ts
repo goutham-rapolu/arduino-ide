@@ -30,7 +30,9 @@ import {
   BoardsServiceProvider,
 } from './boards/boards-service-provider';
 import { WorkspaceService as TheiaWorkspaceService } from '@theia/workspace/lib/browser/workspace-service';
+import { WorkspaceTrustService as TheiaWorkspaceTrustService } from '@theia/workspace/lib/browser/workspace-trust-service';
 import { WorkspaceService } from './theia/workspace/workspace-service';
+import { WorkspaceTrustService } from './theia/workspace/workspace-trust-service';
 import { OutlineViewContribution as TheiaOutlineViewContribution } from '@theia/outline-view/lib/browser/outline-view-contribution';
 import { OutlineViewContribution } from './theia/outline/outline-contribution';
 import { ProblemContribution as TheiaProblemContribution } from '@theia/markers/lib/browser/problem/problem-contribution';
@@ -540,6 +542,8 @@ export default new ContainerModule((bind, unbind, isBound, rebind) => {
 
   bind(WorkspaceService).toSelf().inSingletonScope();
   rebind(TheiaWorkspaceService).toService(WorkspaceService);
+  bind(WorkspaceTrustService).toSelf().inSingletonScope();
+  rebind(TheiaWorkspaceTrustService).toService(WorkspaceTrustService);
   bind(WorkspaceVariableContribution).toSelf().inSingletonScope();
   rebind(TheiaWorkspaceVariableContribution).toService(
     WorkspaceVariableContribution

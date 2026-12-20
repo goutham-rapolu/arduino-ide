@@ -323,6 +323,15 @@ const properties: ArduinoPreferenceSchemaProperties = {
     ),
     default: undefined,
   },
+  'arduino.workspace.trust.temporarySketches': {
+    type: 'boolean',
+    description: nls.localize(
+      'arduino/preferences/workspace.trust.temporarySketches',
+      'True if temporary unsaved sketches should be trusted without asking again. This is set after you allow workspace trust for an unsaved sketch.'
+    ),
+    default: false,
+    scope: PreferenceScope.User,
+  },
   'arduino.monitor.dockPanel': {
     type: 'string',
     enum: ['bottom', 'right'],
@@ -368,6 +377,7 @@ export interface ArduinoConfiguration {
   'arduino.cli.daemon.debug': boolean;
   'arduino.sketch.inoBlueprint': string;
   'arduino.checkForUpdates': boolean;
+  'arduino.workspace.trust.temporarySketches': boolean;
   'arduino.monitor.dockPanel': MonitorWidgetDockPanel;
 }
 
