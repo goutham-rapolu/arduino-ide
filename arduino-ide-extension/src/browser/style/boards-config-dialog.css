@@ -254,17 +254,17 @@ div#select-board-dialog .selectBoardContainer .list .item.selected i {
     font-size: 14px;
 }
 
-.arduino-boards-dropdown-item .p-TabBar-toolbar {
+.arduino-boards-dropdown-item .lm-TabBar-toolbar {
     padding: 0px;
     margin: 0px;
     flex-direction: column;
 }
 
-.arduino-boards-dropdown-item .p-TabBar-toolbar .item {
+.arduino-boards-dropdown-item .lm-TabBar-toolbar .item {
     margin: 0px;
 }
 
-.arduino-boards-dropdown-item .p-TabBar-toolbar .item .action-label {
+.arduino-boards-dropdown-item .lm-TabBar-toolbar .item .action-label {
     padding: 0px;
 }
 

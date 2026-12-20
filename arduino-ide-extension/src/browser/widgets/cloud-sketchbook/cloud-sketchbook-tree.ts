@@ -13,7 +13,7 @@ import { TreeNode, CompositeTreeNode } from '@theia/core/lib/browser/tree';
 import {
   PreferenceService,
   PreferenceScope,
-} from '@theia/core/lib/browser/preferences/preference-service';
+} from '@theia/core/lib/common/preferences';
 import { MessageService } from '@theia/core/lib/common/message-service';
 import { CreateApi } from '../../create/create-api';
 import { CreateUri } from '../../create/create-uri';

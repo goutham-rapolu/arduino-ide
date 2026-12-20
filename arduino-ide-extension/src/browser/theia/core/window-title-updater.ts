@@ -1,18 +1,12 @@
 import { FrontendApplication } from '@theia/core/lib/browser/frontend-application';
 import { FrontendApplicationConfigProvider } from '@theia/core/lib/browser/frontend-application-config-provider';
 import { NavigatableWidget } from '@theia/core/lib/browser/navigatable-types';
-import { ApplicationShell } from '@theia/core/lib/browser/shell/application-shell';
 import { Widget } from '@theia/core/lib/browser/widgets/widget';
 import { WindowTitleUpdater as TheiaWindowTitleUpdater } from '@theia/core/lib/browser/window/window-title-updater';
-import { ApplicationServer } from '@theia/core/lib/common/application-protocol';
 import { DisposableCollection } from '@theia/core/lib/common/disposable';
 import { nls } from '@theia/core/lib/common/nls';
 import { isOSX } from '@theia/core/lib/common/os';
-import {
-  inject,
-  injectable,
-  postConstruct,
-} from '@theia/core/shared/inversify';
+import { inject, injectable } from '@theia/core/shared/inversify';
 import { EditorManager } from '@theia/editor/lib/browser/editor-manager';
 import { EditorWidget } from '@theia/editor/lib/browser/editor-widget';
 import { WorkspaceService } from '@theia/workspace/lib/browser/workspace-service';
@@ -25,10 +19,6 @@ import {
 
 @injectable()
 export class WindowTitleUpdater extends TheiaWindowTitleUpdater {
-  @inject(ApplicationServer)
-  private readonly applicationServer: ApplicationServer;
-  @inject(ApplicationShell)
-  private readonly applicationShell: ApplicationShell;
   @inject(WorkspaceService)
   private readonly workspaceService: WorkspaceService;
   @inject(SketchesServiceClientImpl)
@@ -45,22 +35,7 @@ export class WindowTitleUpdater extends TheiaWindowTitleUpdater {
   private readonly toDispose = new DisposableCollection();
 
   private previousRepresentedFilename: string | undefined;
-  private applicationVersion: string | undefined;
   private hasCloudPrefix: boolean | undefined;
-
-  @postConstruct()
-  protected init(): void {
-    setTimeout(
-      () =>
-        this.applicationServer.getApplicationInfo().then((info) => {
-          this.applicationVersion = info?.version;
-          if (this.applicationVersion) {
-            this.handleWidgetChange(this.applicationShell.currentWidget);
-          }
-        }),
-      0
-    );
-  }
 
   override onStart(app: FrontendApplication): void {
     super.onStart(app);
@@ -90,9 +65,7 @@ export class WindowTitleUpdater extends TheiaWindowTitleUpdater {
   protected override updateTitleWidget(widget?: Widget | undefined): void {
     let activeEditorShort = '';
     let rootName = this.workspaceService.workspace?.name ?? '';
-    let appName = `${this.applicationName}${
-      this.applicationVersion ? ` ${this.applicationVersion}` : ''
-    }`;
+    let appName = this.applicationName;
     if (rootName) {
       appName = ` | ${appName}`;
     }

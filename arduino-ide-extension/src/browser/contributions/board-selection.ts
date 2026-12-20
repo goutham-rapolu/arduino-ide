@@ -25,6 +25,8 @@ import { BoardsServiceProvider } from '../boards/boards-service-provider';
 import {
   ArduinoMenus,
   PlaceholderMenuNode,
+  registerMenuNode,
+  unregisterMenuNode,
   unregisterSubmenu,
 } from '../menu/arduino-menus';
 import { NotificationCenter } from '../notification-center';
@@ -151,7 +153,7 @@ SN: ${SN}
         'Board{0}',
         !!boardsSubmenuLabel ? `: "${boardsSubmenuLabel}"` : ''
       ),
-      { order: '100' }
+      { sortString: '100' }
     );
     this.toDisposeBeforeMenuRebuild.push(
       Disposable.create(() =>
@@ -169,7 +171,7 @@ SN: ${SN}
         'Port{0}',
         portsSubmenuLabel ? `: "${portsSubmenuLabel}"` : ''
       ),
-      { order: '101' }
+      { sortString: '101' }
     );
     this.toDisposeBeforeMenuRebuild.push(
       Disposable.create(() =>
@@ -280,7 +282,7 @@ SN: ${SN}
                 platformMenuPath,
                 packageLabel,
                 {
-                  order: packageName.toLowerCase(),
+                  sortString: packageName.toLowerCase(),
                 }
               );
             }
@@ -340,12 +342,12 @@ SN: ${SN}
           '{0} ports',
           Port.Protocols.protocolLabel(protocol)
         ),
-        { order: protocolOrder.toString().padStart(4) }
+        { sortString: protocolOrder.toString().padStart(4) }
       );
-      this.menuModelRegistry.registerMenuNode(menuPath, placeholder);
+      registerMenuNode(this.menuModelRegistry, menuPath, placeholder);
       this.toDisposeBeforeMenuRebuild.push(
         Disposable.create(() =>
-          this.menuModelRegistry.unregisterMenuNode(placeholder.id)
+          unregisterMenuNode(this.menuModelRegistry, placeholder.id)
         )
       );
 

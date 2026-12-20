@@ -10,8 +10,8 @@ import type {
   ProgressUpdate,
 } from '@theia/core/lib/common/message-service-protocol';
 import type { MaybePromise } from '@theia/core/lib/common/types';
-import { UUID } from '@theia/core/shared/@phosphor/coreutils';
-import { Widget } from '@theia/core/shared/@phosphor/widgets';
+import { UUID } from '@theia/core/shared/@lumino/coreutils';
+import { Widget } from '@theia/core/shared/@lumino/widgets';
 import { inject } from '@theia/core/shared/inversify';
 import {
   WorkspaceInputDialog as TheiaWorkspaceInputDialog,

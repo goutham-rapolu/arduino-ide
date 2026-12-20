@@ -25,6 +25,7 @@ export class DebugConfigurationWidget extends TheiaDebugConfigurationWidget {
         <DebugConfigurationSelect
           manager={this.manager}
           quickInputService={this.quickInputService}
+          labelProvider={this.sessionConfigurationLabelProvider}
           isMultiRoot={this.workspaceService.isMultiRootWorkspaceOpened}
         />
         <DebugAction

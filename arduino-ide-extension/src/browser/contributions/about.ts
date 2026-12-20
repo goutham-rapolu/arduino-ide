@@ -40,13 +40,13 @@ export class About extends Contribution {
 
   private async showAbout(): Promise<void> {
     const appInfo = await this.appService.info();
-    const { appVersion, cliVersion, buildDate } = appInfo;
+    const { cliVersion, buildDate } = appInfo;
 
     const detail = (showAll: boolean) =>
       nls.localize(
         'arduino/about/detail',
         'Version: {0}\nDate: {1}{2}\nCLI Version: {3}\n\n{4}',
-        appVersion,
+        this.applicationName,
         buildDate ? buildDate : nls.localize('', 'dev build'),
         buildDate && showAll ? ` (${this.ago(buildDate)})` : '',
         cliVersion,

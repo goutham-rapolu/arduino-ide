@@ -29,7 +29,7 @@ export class Sketchbook extends Examples {
     registry.registerSubmenu(
       ArduinoMenus.FILE__SKETCHBOOK_SUBMENU,
       nls.localize('arduino/sketch/sketchbook', 'Sketchbook'),
-      { order: '3' }
+      { sortString: '3' }
     );
   }
 

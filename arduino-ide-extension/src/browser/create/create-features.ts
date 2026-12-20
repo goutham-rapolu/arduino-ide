@@ -54,10 +54,10 @@ export class CreateFeatures implements FrontendApplicationContribution {
           this.onDidChangeSessionEmitter.fire(this._session);
         }
       }),
-      this.preferences.onPreferenceChanged(({ preferenceName, newValue }) => {
+      this.preferences.onPreferenceChanged(({ preferenceName }) => {
         if (preferenceName === 'arduino.cloud.enabled') {
           const oldEnabled = this._enabled;
-          this._enabled = Boolean(newValue);
+          this._enabled = Boolean(this.preferences['arduino.cloud.enabled']);
           if (this._enabled !== oldEnabled) {
             this.onDidChangeEnabledEmitter.fire(this._enabled);
           }

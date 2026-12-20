@@ -16,6 +16,7 @@ export class NotificationToastsComponent extends TheiaNotificationToastsComponen
               key={notification.messageId}
               notification={notification}
               manager={this.props.manager}
+              contextMenuRenderer={this.props.contextMenuRenderer}
             />
           ))}
         </div>

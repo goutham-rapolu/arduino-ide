@@ -201,7 +201,7 @@ export class ElectronMainApplication extends TheiaElectronMainApplication {
           // Explicitly set the app name to have better menu items on macOS. ("About", "Hide", and "Quit")
           // See: https://github.com/electron-userland/electron-builder/issues/2468
           // Regression in Theia: https://github.com/eclipse-theia/theia/issues/8701
-          console.log(`${config.applicationName} ${app.getVersion()}`);
+          console.log(config.applicationName);
           app.on('ready', () => app.setName(config.applicationName));
           const cwd = process.cwd();
           this.attachFileAssociations(cwd);
@@ -536,13 +536,19 @@ export class ElectronMainApplication extends TheiaElectronMainApplication {
   protected override async onSecondInstance(
     event: ElectronEvent,
     argv: string[],
-    cwd: string
+    cwd: string,
+    originalArgv: string[]
   ): Promise<void> {
-    if (await this.launchFromArgs({ cwd, secondInstance: true }, argv)) {
+    if (
+      await this.launchFromArgs(
+        { cwd, secondInstance: true },
+        originalArgv ?? argv
+      )
+    ) {
       // Application has received a file in its arguments
       return;
     }
-    super.onSecondInstance(event, argv, cwd);
+    await super.onSecondInstance(event, argv, cwd, originalArgv);
   }
 
   override async createWindow(
@@ -903,7 +909,7 @@ async function updateFrontendApplicationConfigFromPackageJson(
 }
 
 const fallbackFrontendAppConfig: FrontendApplicationConfig = {
-  applicationName: 'Arduino IDE',
+  applicationName: 'Arduino IDE 2 Theia 1.74.0',
   defaultTheme: {
     light: 'arduino-theme',
     dark: 'arduino-theme-dark',

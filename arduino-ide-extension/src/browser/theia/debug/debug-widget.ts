@@ -1,5 +1,5 @@
 import { codicon } from '@theia/core/lib/browser/widgets/widget';
-import { Widget } from '@theia/core/shared/@phosphor/widgets';
+import { Widget } from '@theia/core/shared/@lumino/widgets';
 import {
   inject,
   injectable,

@@ -117,12 +117,13 @@ export class MonitorViewContribution
       defaultMonitorWidgetDockPanel;
     this.monitorManagerProxy.onMonitorShouldReset(() => this.reset());
     this.arduinoPreferences.onPreferenceChanged((event) => {
+      const dockPanel = this.arduinoPreferences['arduino.monitor.dockPanel'];
       if (
         event.preferenceName === 'arduino.monitor.dockPanel' &&
-        isMonitorWidgetDockPanel(event.newValue) &&
-        event.newValue !== this._panel
+        isMonitorWidgetDockPanel(dockPanel) &&
+        dockPanel !== this._panel
       ) {
-        this._panel = event.newValue;
+        this._panel = dockPanel;
         const widget = this.tryGetWidget();
         // reopen at the new position if opened
         if (widget) {

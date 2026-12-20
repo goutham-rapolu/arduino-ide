@@ -9,7 +9,7 @@ import {
   PreferenceProvider,
   PreferenceScope,
   PreferenceService,
-} from '@theia/core/lib/browser/preferences';
+} from '@theia/core/lib/common/preferences';
 import {
   bindMockPreferenceProviders,
   MockPreferenceProvider,

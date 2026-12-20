@@ -101,9 +101,14 @@ export class WorkspaceService extends TheiaWorkspaceService {
     }
   }
 
-  protected override reloadWindow(options?: WorkspaceInput): void {
+  protected override reloadWindow(
+    workspacePath: string,
+    options?: WorkspaceInput
+  ): void {
     const tasks = this.tasks(options);
-    this.setURLFragment(this._workspace?.resource.path.toString() || '');
+    this.setURLFragment(
+      workspacePath || this._workspace?.resource.path.toString() || ''
+    );
     this.windowServiceExt.reload({ tasks });
   }
 

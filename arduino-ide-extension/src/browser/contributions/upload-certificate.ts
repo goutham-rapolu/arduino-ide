@@ -11,7 +11,7 @@ import { ContextMenuRenderer } from '@theia/core/lib/browser/context-menu-render
 import {
   PreferenceScope,
   PreferenceService,
-} from '@theia/core/lib/browser/preferences/preference-service';
+} from '@theia/core/lib/common/preferences';
 import {
   arduinoCert,
   certificateList,
@@ -91,6 +91,7 @@ export class UploadCertificate extends Contribution {
             y: args.y,
           },
           args: [args.cert],
+          context: document.body,
         });
       },
     });

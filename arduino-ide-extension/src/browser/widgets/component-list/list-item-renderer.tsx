@@ -15,11 +15,7 @@ import {
   Disposable,
   DisposableCollection,
 } from '@theia/core/lib/common/disposable';
-import {
-  MenuModelRegistry,
-  MenuPath,
-  SubMenuOptions,
-} from '@theia/core/lib/common/menu';
+import { MenuModelRegistry, MenuPath } from '@theia/core/lib/common/menu';
 import { MessageService } from '@theia/core/lib/common/message-service';
 import { nls } from '@theia/core/lib/common/nls';
 import { inject, injectable } from '@theia/core/shared/inversify';
@@ -40,6 +36,7 @@ import { openClonedExample } from '../../contributions/examples';
 import {
   ArduinoMenus,
   examplesLabel,
+  SubMenuOptions,
   unregisterSubmenu,
 } from '../../menu/arduino-menus';
 
@@ -139,6 +136,7 @@ export class ArduinoComponentContextMenuRenderer {
       menuPath: ArduinoMenus.ARDUINO_COMPONENT__CONTEXT,
       anchor,
       showDisabled: true,
+      context: document.body,
     };
     this.contextMenuRenderer.render(options);
   }
@@ -382,7 +380,7 @@ class Toolbar<T extends ArduinoComponent> extends React.Component<
       {
         submenuPath,
         menuLabel: examplesLabel,
-        options: { order: String(0) },
+        options: { sortString: String(0) },
       },
       ...containers
         .map((container) => this.flattenContainers(container, submenuPath))
@@ -402,7 +400,7 @@ class Toolbar<T extends ArduinoComponent> extends React.Component<
       templates.push({
         submenuPath: menuPath,
         menuLabel: label,
-        options: { order: label.toLocaleLowerCase() },
+        options: { sortString: label.toLocaleLowerCase() },
       });
     }
     return templates
@@ -480,7 +478,7 @@ class Toolbar<T extends ArduinoComponent> extends React.Component<
       {
         submenuPath,
         menuLabel: otherVersionsLabel,
-        options: { order: String(1) },
+        options: { sortString: String(1) },
       },
       ...availableVersions
         .filter((version) => version !== selectedVersion)

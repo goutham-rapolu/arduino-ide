@@ -3,10 +3,10 @@ import {
   injectable,
   postConstruct,
 } from '@theia/core/shared/inversify';
-import { toArray } from '@theia/core/shared/@phosphor/algorithm';
-import { IDragEvent } from '@theia/core/shared/@phosphor/dragdrop';
-import { DockPanel, Widget } from '@theia/core/shared/@phosphor/widgets';
-import { Message, MessageLoop } from '@theia/core/shared/@phosphor/messaging';
+import { toArray } from '@theia/core/shared/@lumino/algorithm';
+import { IDragEvent } from '@theia/core/shared/@lumino/dragdrop';
+import { DockPanel, Widget } from '@theia/core/shared/@lumino/widgets';
+import { Message, MessageLoop } from '@theia/core/shared/@lumino/messaging';
 import { Disposable } from '@theia/core/lib/common/disposable';
 import { BaseWidget } from '@theia/core/lib/browser/widgets/widget';
 import { SketchbookTreeWidget } from './sketchbook-tree-widget';

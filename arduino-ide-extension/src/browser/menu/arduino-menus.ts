@@ -1,10 +1,13 @@
 import { CommonMenus } from '@theia/core/lib/browser/common-frontend-contribution';
 import {
+  CompoundMenuNode,
+  ContextExpressionMatcher,
+  Group,
   MAIN_MENU_BAR,
   MenuModelRegistry,
   MenuNode,
   MenuPath,
-  SubMenuOptions,
+  MutableCompoundMenuNode,
 } from '@theia/core/lib/common/menu';
 import { nls } from '@theia/core/lib/common/nls';
 import { isOSX } from '@theia/core/lib/common/os';
@@ -211,13 +214,84 @@ export function unregisterSubmenu(
   // This is unsafe. Calling `getMenu` with a non-existing menu-path will result in a new menu creation.
   // https://github.com/eclipse-theia/theia/issues/7300
   const parent = menuRegistry.getMenu(parentMenuPath);
-  const index = parent.children.findIndex(({ id }) => id === toRemove);
-  if (index === -1) {
+  if (!parent) {
     throw new Error(
       `Could not find menu with menu-path: ${JSON.stringify(menuPath)}.`
     );
   }
-  (parent.children as Array<MenuNode>).splice(index, 1);
+  const node = parent.children.find(({ id }) => id === toRemove);
+  if (!node) {
+    throw new Error(
+      `Could not find menu with menu-path: ${JSON.stringify(menuPath)}.`
+    );
+  }
+  if (MutableCompoundMenuNode.is(parent)) {
+    parent.removeNode(node);
+  } else {
+    (parent.children as Array<MenuNode>).splice(
+      parent.children.indexOf(node),
+      1
+    );
+  }
+}
+
+type MenuModelRegistryWithRoot = MenuModelRegistry & {
+  readonly root: Group & MutableCompoundMenuNode;
+};
+
+function menuRoot(
+  menuRegistry: MenuModelRegistry
+): Group & MutableCompoundMenuNode {
+  return (menuRegistry as MenuModelRegistryWithRoot).root;
+}
+
+/**
+ * Registers an arbitrary menu node under the given path.
+ * Theia no longer exposes `registerMenuNode`, and `getMenu` no longer creates
+ * missing groups, so Arduino creates the path the same way `registerMenuAction` does.
+ */
+export function registerMenuNode(
+  menuRegistry: MenuModelRegistry,
+  menuPath: MenuPath,
+  node: MenuNode
+): void {
+  const parent = menuRoot(menuRegistry).getOrCreate(
+    menuPath,
+    0,
+    menuPath.length
+  );
+  if (!MutableCompoundMenuNode.is(parent)) {
+    throw new Error(
+      `Could not register menu node at menu-path: ${JSON.stringify(menuPath)}.`
+    );
+  }
+  parent.addNode(node);
+}
+
+function removeNodeById(node: MenuNode, id: string): boolean {
+  if (!CompoundMenuNode.is(node) || !MutableCompoundMenuNode.is(node)) {
+    return false;
+  }
+  const child = node.children.find((candidate) => candidate.id === id);
+  if (child) {
+    node.removeNode(child);
+    return true;
+  }
+  return node.children.some((candidate) => removeNodeById(candidate, id));
+}
+
+export function unregisterMenuNode(
+  menuRegistry: MenuModelRegistry,
+  id: string
+): void {
+  menuRegistry.unregisterMenuAction(id);
+  removeNodeById(menuRoot(menuRegistry), id);
+}
+
+export interface SubMenuOptions {
+  readonly sortString?: string;
+  readonly icon?: string;
+  readonly when?: string;
 }
 
 /**
@@ -227,19 +301,28 @@ export class PlaceholderMenuNode implements MenuNode {
   constructor(
     protected readonly menuPath: MenuPath,
     readonly label: string,
-    protected options: SubMenuOptions = { order: '0' }
+    protected options: SubMenuOptions = { sortString: '0' }
   ) {}
 
   get icon(): string | undefined {
-    return this.options?.iconClass;
+    return this.options?.icon;
   }
 
   get sortString(): string {
-    return this.options?.order || this.label;
+    return this.options?.sortString || this.label;
   }
 
   get id(): string {
     return [...this.menuPath, 'placeholder'].join('-');
+  }
+
+  isVisible<T>(
+    _effectiveMenuPath: MenuPath,
+    _contextMatcher: ContextExpressionMatcher<T>,
+    _context: T | undefined,
+    ..._args: unknown[]
+  ): boolean {
+    return true;
   }
 }
 

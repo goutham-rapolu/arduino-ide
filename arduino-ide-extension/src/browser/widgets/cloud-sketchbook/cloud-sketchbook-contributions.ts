@@ -6,7 +6,7 @@ import { FrontendApplication } from '@theia/core/lib/browser/frontend-applicatio
 import {
   PreferenceScope,
   PreferenceService,
-} from '@theia/core/lib/browser/preferences/preference-service';
+} from '@theia/core/lib/common/preferences';
 import { ApplicationShell } from '@theia/core/lib/browser/shell/application-shell';
 import { WindowService } from '@theia/core/lib/browser/window/window-service';
 import { CommandRegistry } from '@theia/core/lib/common/command';
@@ -17,7 +17,7 @@ import {
 import { Emitter, Event } from '@theia/core/lib/common/event';
 import { MenuModelRegistry } from '@theia/core/lib/common/menu';
 import { nls } from '@theia/core/lib/common/nls';
-import { Widget } from '@theia/core/shared/@phosphor/widgets';
+import { Widget } from '@theia/core/shared/@lumino/widgets';
 import { inject, injectable } from '@theia/core/shared/inversify';
 import { ArduinoPreferences } from '../../arduino-preferences';
 import { ConfigServiceClient } from '../../config/config-service-client';
@@ -27,7 +27,12 @@ import {
   TabBarToolbarRegistry,
 } from '../../contributions/contribution';
 import { ShareSketchDialog } from '../../dialogs/cloud-share-sketch-dialog';
-import { ArduinoMenus, PlaceholderMenuNode } from '../../menu/arduino-menus';
+import {
+  ArduinoMenus,
+  PlaceholderMenuNode,
+  registerMenuNode,
+  unregisterMenuNode,
+} from '../../menu/arduino-menus';
 import { CurrentSketch } from '../../sketches-service-client-impl';
 import { ApplicationConnectionStatusContribution } from '../../theia/core/connection-status-service';
 import { SketchbookCommands } from '../sketchbook/sketchbook-commands';
@@ -249,13 +254,14 @@ export class CloudSketchbookContribution extends CloudSketchContribution {
               SKETCHBOOKSYNC__CONTEXT__MAIN_GROUP,
               SketchbookCommands.OPEN_NEW_WINDOW.label!
             );
-            this.menuRegistry.registerMenuNode(
+            registerMenuNode(
+              this.menuRegistry,
               SKETCHBOOKSYNC__CONTEXT__MAIN_GROUP,
               placeholder
             );
             this.toDisposeBeforeNewContextMenu.push(
               Disposable.create(() =>
-                this.menuRegistry.unregisterMenuNode(placeholder.id)
+                unregisterMenuNode(this.menuRegistry, placeholder.id)
               )
             );
           } else {
@@ -282,6 +288,8 @@ export class CloudSketchbookContribution extends CloudSketchContribution {
               y: container.getBoundingClientRect().top + container.offsetHeight,
             },
             args: [arg],
+            context:
+              container instanceof HTMLElement ? container : document.body,
           };
           this.contextMenuRenderer.render(options);
         },

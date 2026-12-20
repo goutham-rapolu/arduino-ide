@@ -143,18 +143,14 @@ export class InoLanguage extends SketchContribution {
       this.hostedPluginEvents.onPluginsWillUnload(
         () => (this.languageServerFqbn = undefined)
       ),
-      this.preferences.onPreferenceChanged(
-        ({ preferenceName, oldValue, newValue }) => {
-          if (oldValue !== newValue) {
-            switch (preferenceName) {
-              case 'arduino.language.log':
-              case 'arduino.language.realTimeDiagnostics':
-              case 'arduino.language.asyncWorkers':
-                forceRestart();
-            }
-          }
+      this.preferences.onPreferenceChanged(({ preferenceName }) => {
+        switch (preferenceName) {
+          case 'arduino.language.log':
+          case 'arduino.language.realTimeDiagnostics':
+          case 'arduino.language.asyncWorkers':
+            forceRestart();
         }
-      ),
+      }),
       this.notificationCenter.onLibraryDidInstall(() => forceRestart()),
       this.notificationCenter.onLibraryDidUninstall(() => forceRestart()),
       this.notificationCenter.onPlatformDidInstall(() => forceRestart()),

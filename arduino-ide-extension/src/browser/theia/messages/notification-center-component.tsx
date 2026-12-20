@@ -54,6 +54,7 @@ export class NotificationCenterComponent extends TheiaNotificationCenterComponen
                 key={notification.messageId}
                 notification={notification}
                 manager={this.props.manager}
+                contextMenuRenderer={this.props.contextMenuRenderer}
               />
             ))}
           </div>

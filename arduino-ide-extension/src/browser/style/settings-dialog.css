@@ -92,7 +92,7 @@
     white-space: nowrap;
 }
 
-.p-Widget.dialogOverlay .dialogBlock .dialogContent.additional-urls-dialog {
+.lm-Widget.dialogOverlay .dialogBlock .dialogContent.additional-urls-dialog {
     display: flex;
     overflow: hidden;
     padding: 0 1px;

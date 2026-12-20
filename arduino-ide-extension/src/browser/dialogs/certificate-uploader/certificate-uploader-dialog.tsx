@@ -3,12 +3,12 @@ import { FrontendApplicationStateService } from '@theia/core/lib/browser/fronten
 import {
   PreferenceScope,
   PreferenceService,
-} from '@theia/core/lib/browser/preferences/preference-service';
+} from '@theia/core/lib/common/preferences';
 import { ReactWidget } from '@theia/core/lib/browser/widgets/react-widget';
 import { CommandRegistry } from '@theia/core/lib/common/command';
 import { nls } from '@theia/core/lib/common/nls';
-import type { Message } from '@theia/core/shared/@phosphor/messaging';
-import { Widget } from '@theia/core/shared/@phosphor/widgets';
+import type { Message } from '@theia/core/shared/@lumino/messaging';
+import { Widget } from '@theia/core/shared/@lumino/widgets';
 import {
   inject,
   injectable,
@@ -54,11 +54,10 @@ export class UploadCertificateDialogWidget extends ReactWidget {
       );
     });
     this.arduinoPreferences.onPreferenceChanged((event) => {
-      if (
-        event.preferenceName === 'arduino.board.certificates' &&
-        event.newValue !== event.oldValue
-      ) {
-        this.certificates = certificateList(event.newValue);
+      if (event.preferenceName === 'arduino.board.certificates') {
+        this.certificates = certificateList(
+          this.arduinoPreferences.get('arduino.board.certificates')
+        );
         this.update();
       }
     });

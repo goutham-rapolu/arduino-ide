@@ -57,17 +57,17 @@
     display: flex;
 }
 
-.component-list-item .header > div .p-TabBar-toolbar {
+.component-list-item .header > div .lm-TabBar-toolbar {
     align-self: start;
     padding: unset;
     margin-right: unset;
 }
 
-.component-list-item:hover .header > div .p-TabBar-toolbar > div {
+.component-list-item:hover .header > div .lm-TabBar-toolbar > div {
     visibility: visible;
 }
 
-.component-list-item .header > div .p-TabBar-toolbar > div {
+.component-list-item .header > div .lm-TabBar-toolbar > div {
     visibility: hidden;
 }
 

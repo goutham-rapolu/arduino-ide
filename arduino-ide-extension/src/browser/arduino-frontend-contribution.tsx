@@ -20,11 +20,12 @@ import {
   MAIN_MENU_BAR,
   MenuContribution,
   MenuModelRegistry,
+  MutableCompoundMenuNode,
 } from '@theia/core/lib/common/menu';
 import { MessageService } from '@theia/core/lib/common/message-service';
 import { nls } from '@theia/core/lib/common/nls';
 import { isHighContrast } from '@theia/core/lib/common/theme';
-import { ElectronWindowPreferences } from '@theia/core/lib/electron-browser/window/electron-window-preferences';
+import { ElectronWindowPreferences } from '@theia/core/lib/electron-common/electron-window-preferences';
 import {
   inject,
   injectable,
@@ -83,13 +84,15 @@ export class ArduinoFrontendContribution
 
   onStart(): void {
     this.electronWindowPreferences.onPreferenceChanged((event) => {
-      if (event.newValue !== event.oldValue) {
-        switch (event.preferenceName) {
-          case 'window.zoomLevel':
-            if (typeof event.newValue === 'number') {
-              window.electronTheiaCore.setZoomLevel(event.newValue || 0);
-            }
-            break;
+      switch (event.preferenceName) {
+        case 'window.zoomLevel': {
+          const zoomLevel = this.electronWindowPreferences.get(
+            'window.zoomLevel'
+          );
+          if (typeof zoomLevel === 'number') {
+            window.electronTheiaCore.setZoomLevel(zoomLevel || 0);
+          }
+          break;
         }
       }
     });
@@ -151,10 +154,22 @@ export class ArduinoFrontendContribution
       const menuId = menuPath[index];
       return menuId;
     };
-    registry.getMenu(MAIN_MENU_BAR).removeNode(menuId(MonacoMenus.SELECTION));
-    registry.getMenu(MAIN_MENU_BAR).removeNode(menuId(EditorMainMenu.GO));
-    registry.getMenu(MAIN_MENU_BAR).removeNode(menuId(TerminalMenus.TERMINAL));
-    registry.getMenu(MAIN_MENU_BAR).removeNode(menuId(CommonMenus.VIEW));
+    const mainMenu = registry.getMenu(MAIN_MENU_BAR);
+    if (mainMenu && MutableCompoundMenuNode.is(mainMenu)) {
+      for (const path of [
+        MonacoMenus.SELECTION,
+        EditorMainMenu.GO,
+        TerminalMenus.TERMINAL,
+        CommonMenus.VIEW,
+      ]) {
+        const node = mainMenu.children.find(
+          (child) => child.id === menuId(path)
+        );
+        if (node) {
+          mainMenu.removeNode(node);
+        }
+      }
+    }
 
     registry.registerSubmenu(
       ArduinoMenus.SKETCH,
@@ -313,8 +328,8 @@ export class ArduinoFrontendContribution
     if (isHighContrast(theme.type)) {
       // toolbar items
       collector.addRule(`
-        .p-TabBar-toolbar .item.arduino-tool-item.enabled:hover > div.toggle-serial-monitor,
-        .p-TabBar-toolbar .item.arduino-tool-item.enabled:hover > div.toggle-serial-plotter {
+        .lm-TabBar-toolbar .item.arduino-tool-item.enabled:hover > div.toggle-serial-monitor,
+        .lm-TabBar-toolbar .item.arduino-tool-item.enabled:hover > div.toggle-serial-plotter {
           background: transparent;
         }
       `);
@@ -389,18 +404,18 @@ export class ArduinoFrontendContribution
         `);
         // editor tab-bar
         collector.addRule(`
-          .p-TabBar.theia-app-centers .p-TabBar-tab.p-mod-closable > .p-TabBar-tabCloseIcon:hover {
+          .lm-TabBar.theia-app-centers .lm-TabBar-tab.lm-mod-closable > .lm-TabBar-tabCloseIcon:hover {
             outline: 1px dashed ${focusBorder};
           }
         `);
         collector.addRule(`
-          #theia-main-content-panel .p-TabBar .p-TabBar-tab:hover {
+          #theia-main-content-panel .lm-TabBar .lm-TabBar-tab:hover {
             outline: 1px dashed ${focusBorder};
             outline-offset: -4px;
           }
         `);
         collector.addRule(`
-          #theia-main-content-panel .p-TabBar .p-TabBar-tab.p-mod-current {
+          #theia-main-content-panel .lm-TabBar .lm-TabBar-tab.lm-mod-current {
             outline: 1px solid ${focusBorder};
             outline-offset: -4px;
           }
@@ -432,7 +447,7 @@ export class ArduinoFrontendContribution
             }
           `);
           collector.addRule(`
-            .p-TabBar-toolbar .item.arduino-tool-item.enabled:hover > div {
+            .lm-TabBar-toolbar .item.arduino-tool-item.enabled:hover > div {
               background: ${arduinoToolbarButtonBackground};
               outline: 1px dashed ${focusBorder};
             }

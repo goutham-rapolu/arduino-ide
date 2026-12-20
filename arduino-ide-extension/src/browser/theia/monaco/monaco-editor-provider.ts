@@ -4,7 +4,7 @@ import {
   DisposableCollection,
 } from '@theia/core/lib/common/disposable';
 import URI from '@theia/core/lib/common/uri';
-import { Title, Widget } from '@theia/core/shared/@phosphor/widgets';
+import { Title, Widget } from '@theia/core/shared/@lumino/widgets';
 import { inject, injectable } from '@theia/core/shared/inversify';
 import { EditorWidget } from '@theia/editor/lib/browser/editor-widget';
 import * as monaco from '@theia/monaco-editor-core';
@@ -14,16 +14,17 @@ import {
   MonacoEditor,
 } from '@theia/monaco/lib/browser/monaco-editor';
 import { MonacoEditorProvider as TheiaMonacoEditorProvider } from '@theia/monaco/lib/browser/monaco-editor-provider';
+import { SimpleMonacoEditor } from '@theia/monaco/lib/browser/simple-monaco-editor';
 import { SketchesServiceClientImpl } from '../../sketches-service-client-impl';
 
 type CancelablePromise = Promise<ReferencesModel> & {
   cancel: () => void;
 };
-interface EditorFactory {
+interface EditorFactory<T extends MonacoEditor | SimpleMonacoEditor> {
   (
     override: EditorServiceOverrides,
     toDispose: DisposableCollection
-  ): Promise<MonacoEditor>;
+  ): Promise<T>;
 }
 
 @injectable()
@@ -31,14 +32,15 @@ export class MonacoEditorProvider extends TheiaMonacoEditorProvider {
   @inject(SketchesServiceClientImpl)
   protected readonly sketchesServiceClient: SketchesServiceClientImpl;
 
-  protected override async doCreateEditor(
-    uri: URI,
-    factory: EditorFactory
-  ): Promise<MonacoEditor> {
+  protected override async doCreateEditor<
+    T extends MonacoEditor | SimpleMonacoEditor,
+  >(uri: URI, factory: EditorFactory<T>): Promise<T> {
     const editor = await super.doCreateEditor(uri, factory);
-    const toDispose = new DisposableCollection();
-    toDispose.push(this.installCustomReferencesController(editor));
-    toDispose.push(editor.onDispose(() => toDispose.dispose()));
+    if (editor instanceof MonacoEditor) {
+      const toDispose = new DisposableCollection();
+      toDispose.push(this.installCustomReferencesController(editor));
+      toDispose.push(editor.onDispose(() => toDispose.dispose()));
+    }
     return editor;
   }
 

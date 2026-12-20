@@ -5,10 +5,10 @@ import {
   PreferenceScope,
   PreferenceService,
   createPreferenceProxy,
-} from '@theia/core/lib/browser/preferences';
+} from '@theia/core/lib/common/preferences';
 import { ApplicationShell } from '@theia/core/lib/browser/shell/application-shell';
 import { nls } from '@theia/core/lib/common/nls';
-import { PreferenceSchemaProperty } from '@theia/core/lib/common/preferences/preference-schema';
+import { PreferenceDataProperty } from '@theia/core/lib/common/preferences/preference-schema';
 import { interfaces } from '@theia/core/shared/inversify';
 import { serialMonitorWidgetLabel } from '../common/nls';
 import { CompilerWarningLiterals, CompilerWarnings } from '../common/protocol';
@@ -60,11 +60,11 @@ export const minAsyncWorkers = defaultAsyncWorkers;
 export const maxAsyncWorkers = 8 as const;
 
 type StrictPreferenceSchemaProperties<T extends object> = {
-  [p in keyof T]: PreferenceSchemaProperty;
+  [p in keyof T]: PreferenceDataProperty;
 };
 type ArduinoPreferenceSchemaProperties =
   StrictPreferenceSchemaProperties<ArduinoConfiguration> & {
-    'arduino.window.zoomLevel': PreferenceSchemaProperty;
+    'arduino.window.zoomLevel': PreferenceDataProperty;
   };
 
 const properties: ArduinoPreferenceSchemaProperties = {
@@ -336,7 +336,6 @@ const properties: ArduinoPreferenceSchemaProperties = {
   },
 };
 export const ArduinoConfigSchema: PreferenceSchema = {
-  type: 'object',
   properties,
 };
 

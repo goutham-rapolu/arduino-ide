@@ -1,7 +1,7 @@
 import PQueue from 'p-queue';
 import { inject, injectable } from '@theia/core/shared/inversify';
 import { CommandHandler, CommandService } from '@theia/core/lib/common/command';
-import { MenuPath, SubMenuOptions } from '@theia/core/lib/common/menu';
+import { MenuPath } from '@theia/core/lib/common/menu';
 import {
   Disposable,
   DisposableCollection,
@@ -11,6 +11,10 @@ import {
   ArduinoMenus,
   examplesLabel,
   PlaceholderMenuNode,
+  registerMenuNode,
+  SubMenuOptions,
+  unregisterMenuNode,
+  unregisterSubmenu,
 } from '../menu/arduino-menus';
 import { BoardsServiceProvider } from '../boards/boards-service-provider';
 import { ExamplesService } from '../../common/protocol/examples-service';
@@ -32,7 +36,6 @@ import {
   BoardIdentifier,
 } from '../../common/protocol';
 import { nls } from '@theia/core/lib/common/nls';
-import { unregisterSubmenu } from '../menu/arduino-menus';
 import { MaybePromise } from '@theia/core/lib/common/types';
 import { ApplicationError } from '@theia/core/lib/common/application-error';
 
@@ -149,7 +152,7 @@ export abstract class Examples extends SketchContribution {
       ArduinoMenus.FILE__EXAMPLES_SUBMENU,
       examplesLabel,
       {
-        order: '4',
+        sortString: '4',
       }
     );
   }
@@ -168,10 +171,10 @@ export abstract class Examples extends SketchContribution {
         menuPath,
         sketchContainerOrPlaceholder
       );
-      this.menuRegistry.registerMenuNode(menuPath, placeholder);
+      registerMenuNode(this.menuRegistry, menuPath, placeholder);
       pushToDispose.push(
         Disposable.create(() =>
-          this.menuRegistry.unregisterMenuNode(placeholder.id)
+          unregisterMenuNode(this.menuRegistry, placeholder.id)
         )
       );
     } else {

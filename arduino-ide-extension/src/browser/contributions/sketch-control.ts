@@ -128,6 +128,7 @@ export class SketchControl extends SketchContribution {
                 parentElement.offsetHeight,
             },
             showDisabled: true,
+            context: parentElement,
           };
           this.contextMenuRenderer.render(options);
         },

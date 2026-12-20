@@ -1,13 +1,17 @@
 import { inject, injectable } from '@theia/core/shared/inversify';
 import { CommandRegistry } from '@theia/core/lib/common/command';
 import { MenuModelRegistry } from '@theia/core/lib/common/menu';
-import { PreferenceService } from '@theia/core/lib/browser/preferences/preference-service';
+import { PreferenceService } from '@theia/core/lib/common/preferences/preference-service';
 import { AbstractViewContribution } from '@theia/core/lib/browser/shell/view-contribution';
 import { FrontendApplicationContribution } from '@theia/core/lib/browser/frontend-application-contribution';
 import { MainMenuManager } from '../../../common/main-menu-manager';
 import { ArduinoPreferences } from '../../arduino-preferences';
 import { SketchbookWidget } from './sketchbook-widget';
-import { PlaceholderMenuNode } from '../../menu/arduino-menus';
+import {
+  PlaceholderMenuNode,
+  registerMenuNode,
+  unregisterMenuNode,
+} from '../../menu/arduino-menus';
 import { SketchbookTree } from './sketchbook-tree';
 import { SketchbookCommands } from './sketchbook-commands';
 import { WorkspaceService } from '../../theia/workspace/workspace-service';
@@ -154,13 +158,14 @@ export class SketchbookWidgetContribution
             SKETCHBOOK__CONTEXT__MAIN_GROUP,
             SketchbookCommands.OPEN_NEW_WINDOW.label!
           );
-          this.menuRegistry.registerMenuNode(
+          registerMenuNode(
+            this.menuRegistry,
             SKETCHBOOK__CONTEXT__MAIN_GROUP,
             placeholder
           );
           this.toDisposeBeforeNewContextMenu.push(
             Disposable.create(() =>
-              this.menuRegistry.unregisterMenuNode(placeholder.id)
+              unregisterMenuNode(this.menuRegistry, placeholder.id)
             )
           );
         } else {
@@ -187,6 +192,7 @@ export class SketchbookWidgetContribution
             y: container.getBoundingClientRect().top + container.offsetHeight,
           },
           args: [arg],
+          context: container instanceof HTMLElement ? container : document.body,
         };
         this.contextMenuRenderer.render(options);
       },

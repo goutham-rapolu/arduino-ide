@@ -11,7 +11,7 @@ import { FileService } from '@theia/filesystem/lib/browser/file-service';
 import { ThemeService } from '@theia/core/lib/browser/theming';
 import { MaybePromise } from '@theia/core/lib/common/types';
 import { FrontendApplicationStateService } from '@theia/core/lib/browser/frontend-application-state';
-import { PreferenceService, PreferenceScope } from '@theia/core/lib/browser';
+import { PreferenceService, PreferenceScope } from '@theia/core/lib/common/preferences';
 import {
   AdditionalUrls,
   CompilerWarnings,
@@ -125,7 +125,10 @@ export class SettingsService {
     });
     this.preferenceService.onPreferenceChanged(async (event) => {
       await this.ready.promise;
-      const { preferenceName, newValue } = event;
+      const { preferenceName } = event;
+      const newValue = this.preferenceService.get<string>(
+        'workbench.colorTheme'
+      );
       if (
         preferenceName === 'workbench.colorTheme' &&
         typeof newValue === 'string' &&

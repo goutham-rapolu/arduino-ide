@@ -1,9 +1,6 @@
 import { injectable } from '@theia/core/shared/inversify';
-import {
-  ReactTabBarToolbarItem,
-  TabBarToolbarItem,
-  TabBarToolbarRegistry,
-} from '@theia/core/lib/browser/shell/tab-bar-toolbar';
+import { TabBarToolbarRegistry } from '@theia/core/lib/browser/shell/tab-bar-toolbar';
+import { TabBarToolbarItem } from '@theia/core/lib/browser/shell/tab-bar-toolbar/tab-toolbar-item';
 import { OutputToolbarContribution as TheiaOutputToolbarContribution } from '@theia/output/lib/browser/output-toolbar-contribution';
 
 @injectable()
@@ -16,7 +13,7 @@ export class OutputToolbarContribution extends TheiaOutputToolbarContribution {
     (
       (registry as any).items as Map<
         string,
-        TabBarToolbarItem | ReactTabBarToolbarItem
+        TabBarToolbarItem
       >
     ).delete('channels');
     (registry as any).fireOnDidChange();

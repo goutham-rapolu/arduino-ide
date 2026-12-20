@@ -2,7 +2,7 @@ import {
   Layout,
   PanelLayout,
   Widget,
-} from '@theia/core/shared/@phosphor/widgets';
+} from '@theia/core/shared/@lumino/widgets';
 
 /**
  *

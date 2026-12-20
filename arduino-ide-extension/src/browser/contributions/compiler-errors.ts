@@ -212,26 +212,24 @@ export class CompilerErrors
       this.revealStrategy = ErrorRevealStrategy.is(strategy)
         ? strategy
         : ErrorRevealStrategy.Default;
-      this.preferences.onPreferenceChanged(
-        ({ preferenceName, newValue, oldValue }) => {
-          if (newValue === oldValue) {
+      this.preferences.onPreferenceChanged(({ preferenceName }) => {
+        switch (preferenceName) {
+          case 'arduino.compile.revealRange': {
+            const newValue = this.preferences['arduino.compile.revealRange'];
+            this.revealStrategy = ErrorRevealStrategy.is(newValue)
+              ? newValue
+              : ErrorRevealStrategy.Default;
             return;
           }
-          switch (preferenceName) {
-            case 'arduino.compile.revealRange': {
-              this.revealStrategy = ErrorRevealStrategy.is(newValue)
-                ? newValue
-                : ErrorRevealStrategy.Default;
-              return;
-            }
-            case 'arduino.compile.experimental': {
-              this.experimental = Boolean(newValue);
-              this.onDidChangeEmitter.fire(this);
-              return;
-            }
+          case 'arduino.compile.experimental': {
+            this.experimental = Boolean(
+              this.preferences['arduino.compile.experimental']
+            );
+            this.onDidChangeEmitter.fire(this);
+            return;
           }
         }
-      );
+      });
     });
   }
 

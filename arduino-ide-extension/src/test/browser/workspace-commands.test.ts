@@ -25,7 +25,7 @@ import { FileStat } from '@theia/filesystem/lib/common/files';
 import { WorkspaceCompareHandler } from '@theia/workspace/lib/browser/workspace-compare-handler';
 import { WorkspaceDeleteHandler } from '@theia/workspace/lib/browser/workspace-delete-handler';
 import { WorkspaceDuplicateHandler } from '@theia/workspace/lib/browser/workspace-duplicate-handler';
-import { WorkspacePreferences } from '@theia/workspace/lib/browser/workspace-preferences';
+import { WorkspacePreferences } from '@theia/workspace/lib/common/workspace-preferences';
 import { WorkspaceService } from '@theia/workspace/lib/browser/workspace-service';
 import { expect } from 'chai';
 import { ConfigServiceClient } from '../../browser/config/config-service-client';

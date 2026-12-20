@@ -42,6 +42,7 @@ export class SidebarBottomMenuWidget extends TheiaSidebarBottomMenuWidget {
         y: button.top,
       },
       showDisabled: true,
+      context: e.currentTarget,
     };
     this.contextMenuRenderer.render(options);
   }

@@ -9,7 +9,7 @@ import { deepClone } from '@theia/core/lib/common/objects';
 import { Deferred } from '@theia/core/lib/common/promise-util';
 import type { Mutable } from '@theia/core/lib/common/types';
 import { BackendApplicationContribution } from '@theia/core/lib/node/backend-application';
-import { UUID } from '@theia/core/shared/@phosphor/coreutils';
+import { UUID } from '@theia/core/shared/@lumino/coreutils';
 import { inject, injectable, named } from '@theia/core/shared/inversify';
 import { isDeepStrictEqual } from 'util';
 import { Unknown } from '../common/nls';

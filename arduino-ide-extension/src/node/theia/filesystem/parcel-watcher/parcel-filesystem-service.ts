@@ -3,6 +3,7 @@ import type { WatchOptions } from '@theia/filesystem/lib/common/filesystem-watch
 import {
   ParcelFileSystemWatcherService,
   ParcelWatcher,
+  ParcelWatcherOptions,
 } from '@theia/filesystem/lib/node/parcel-watcher/parcel-filesystem-service';
 
 // Dispose the watcher immediately when the last reference is removed. By default, Theia waits 10 sec.
@@ -15,10 +16,11 @@ export class NoDelayDisposalTimeoutParcelFileSystemWatcherService extends Parcel
     fsPath: string,
     options: WatchOptions
   ): ParcelWatcher {
-    const watcherOptions = {
+    const watcherOptions: ParcelWatcherOptions = {
       ignored: options.ignored.map(
         (pattern) => new Minimatch(pattern, { dot: true })
-      ),
+      ) as ParcelWatcherOptions['ignored'],
+      ignorePatterns: options.ignored,
     };
     return new ParcelWatcher(
       clientId,

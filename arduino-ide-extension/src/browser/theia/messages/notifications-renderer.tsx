@@ -29,8 +29,12 @@ export class NotificationsRenderer extends TheiaNotificationsRenderer {
         <NotificationToastsComponent
           manager={this.manager}
           corePreferences={this.corePreferences}
+          contextMenuRenderer={this.contextMenuRenderer}
         />
-        <NotificationCenterComponent manager={this.manager} />
+        <NotificationCenterComponent
+          manager={this.manager}
+          contextMenuRenderer={this.contextMenuRenderer}
+        />
       </div>
     );
   }

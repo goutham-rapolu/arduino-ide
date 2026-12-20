@@ -73,7 +73,7 @@ body.theia-dark {
 }
 
 /* Makes the sidepanel a bit wider when opening the widget */
-.p-DockPanel-widget {
+.lm-DockPanel-widget {
     min-width: 220px;
     min-height: 20px;
     height: 220px;

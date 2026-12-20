@@ -13,7 +13,7 @@ import { MessageService } from '@theia/core/lib/common/message-service';
 import { inject, injectable } from '@theia/core/shared/inversify';
 import { ApplicationConnectionStatusContribution } from './connection-status-service';
 import { ToolbarAwareTabBar } from './tab-bars';
-import { find } from '@theia/core/shared/@phosphor/algorithm';
+import { find } from '@theia/core/shared/@lumino/algorithm';
 import { OutputWidget } from '@theia/output/lib/browser/output-widget';
 
 @injectable()
@@ -119,8 +119,9 @@ export class DockPanelRenderer extends TheiaDockPanelRenderer {
       this.breadcrumbsRendererFactory,
       {
         renderer,
+      },
+      {
         // Scroll bar options
-        handlers: ['drag-thumb', 'keyboard', 'wheel', 'touch'],
         useBothWheelAxes: true,
         scrollXMarginOffset: 4,
         suppressScrollY: true,
@@ -139,10 +140,10 @@ const originalHandleEvent = DockPanel.prototype.handleEvent;
 
 DockPanel.prototype.handleEvent = function (event) {
   switch (event.type) {
-    case 'p-dragenter':
-    case 'p-dragleave':
-    case 'p-dragover':
-    case 'p-drop':
+    case 'lm-dragenter':
+    case 'lm-dragleave':
+    case 'lm-dragover':
+    case 'lm-drop':
       return;
   }
   originalHandleEvent.bind(this)(event);

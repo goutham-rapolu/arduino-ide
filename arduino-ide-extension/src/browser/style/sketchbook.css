@@ -3,7 +3,7 @@
     mask: url("./sketchbook.svg");
 }
 
-.p-TabBar-tabIcon.sketchbook-tree-icon {
+.lm-TabBar-tabIcon.sketchbook-tree-icon {
     background-color: var(--theia-foreground);
     -webkit-mask: url(./sketchbook-tree-icon.svg);
     -webkit-mask-position: center;
@@ -13,7 +13,7 @@
     -webkit-mask-size: 100%;
 }
 
-.p-mod-current .sketchbook-tree-icon {
+.lm-mod-current .sketchbook-tree-icon {
     background-color: var(--theia-foreground);
     -webkit-mask: url(./sketchbook-tree-icon-filled.svg);
     -webkit-mask-position: center;

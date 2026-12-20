@@ -1,7 +1,11 @@
 import { injectable } from '@theia/core/shared/inversify';
+import {
+  RemoteConnectionProvider,
+  ServiceConnectionProvider,
+} from '@theia/core/lib/browser/messaging/service-connection-provider';
 import { DebugSessionConnection } from '@theia/debug/lib/browser/debug-session-connection';
 import { DefaultDebugSessionFactory as TheiaDefaultDebugSessionFactory } from '@theia/debug/lib/browser/debug-session-contribution';
-import { DebugSessionManager } from '@theia/debug/lib/browser/debug-session-manager';
+import { DebugSession as TheiaDebugSession } from '@theia/debug/lib/browser/debug-session';
 import { DebugConfigurationSessionOptions } from '@theia/debug/lib/browser/debug-session-options';
 import {
   DebugAdapterPath,
@@ -12,19 +16,21 @@ import { DebugSession } from './debug-session';
 
 @injectable()
 export class DefaultDebugSessionFactory extends TheiaDefaultDebugSessionFactory {
-  override get(
-    manager: DebugSessionManager,
+  override createSession(
     sessionId: string,
     options: DebugConfigurationSessionOptions,
-    parentSession?: DebugSession
-  ): DebugSession {
+    parentSession?: TheiaDebugSession
+  ): TheiaDebugSession {
+    const connectionProvider = this.container.get<ServiceConnectionProvider>(
+      RemoteConnectionProvider
+    );
     const connection = new DebugSessionConnection(
       sessionId,
       () =>
         new Promise<DebugChannel>((resolve) =>
-          this.connectionProvider.listen(
+          connectionProvider.listen(
             `${DebugAdapterPath}/${sessionId}`,
-            (_, wsChannel) => {
+            (_path, wsChannel) => {
               resolve(new ForwardingDebugChannel(wsChannel));
             },
             false
@@ -32,24 +38,15 @@ export class DefaultDebugSessionFactory extends TheiaDefaultDebugSessionFactory 
         ),
       this.getTraceOutputChannel()
     );
-    // patched debug session
-    return new DebugSession(
-      sessionId,
-      options,
-      parentSession,
-      this.testService,
-      options.testRun,
-      manager,
-      connection,
-      this.terminalService,
-      this.editorManager,
-      this.breakpoints,
-      this.labelProvider,
-      this.messages,
-      this.fileService,
-      this.debugContributionProvider,
-      this.workspaceService,
-      2_000
+    const child = DebugSession.createContainer(
+      this.container,
+      {
+        id: sessionId,
+        options,
+        parentSession,
+      },
+      connection
     );
+    return child.get(DebugSession);
   }
 }

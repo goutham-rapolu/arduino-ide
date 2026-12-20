@@ -1,13 +1,15 @@
 import { ContextMatcher } from '@theia/core/lib/browser/context-key-service';
 import { FrontendApplicationConfigProvider } from '@theia/core/lib/browser/frontend-application-config-provider';
 import { FrontendApplicationStateService } from '@theia/core/lib/browser/frontend-application-state';
+import { AcceleratorSource } from '@theia/core/lib/browser/menu/action-menu-node';
 import {
-  CommandMenuNode,
+  CommandMenu,
   CompoundMenuNode,
-  CompoundMenuNodeRole,
+  Group,
   MAIN_MENU_BAR,
   MenuNode,
   MenuPath,
+  RenderedMenuNode,
 } from '@theia/core/lib/common/menu';
 import { isOSX } from '@theia/core/lib/common/os';
 import {
@@ -32,6 +34,11 @@ export class ElectronMainMenuFactory extends TheiaElectronMainMenuFactory {
 
   private appReady = false;
   private updateWhenReady = false;
+  private showDisabled = true;
+
+  setShowDisabled(showDisabled: boolean): void {
+    this.showDisabled = showDisabled;
+  }
 
   override postConstruct(): void {
     // #region Theia `postConstruct` customizations with calling IDE2 `setMenu`
@@ -41,17 +48,14 @@ export class ElectronMainMenuFactory extends TheiaElectronMainMenuFactory {
           this.doSetMenuBar();
         }
         if (this.menu) {
-          for (const cmd of this.toggledCommands) {
-            const menuItem = this.findMenuById(this.menu, cmd);
-            if (menuItem) {
-              menuItem.checked = this.commandRegistry.isToggled(cmd);
-            }
-          }
-          window.electronArduino.setMenu(this.menu); // calls the IDE2-specific implementation
+          this.doSetMenuBar();
         }
       }, 10)
     );
     this.keybindingRegistry.onKeybindingsChanged(() => {
+      this.doSetMenuBar();
+    });
+    this.menuProvider.onDidChange(() => {
       this.doSetMenuBar();
     });
     // #endregion Theia `postConstruct`
@@ -64,11 +68,19 @@ export class ElectronMainMenuFactory extends TheiaElectronMainMenuFactory {
   }
 
   override createElectronMenuBar(): MenuDto[] {
-    this.toggledCommands.clear(); // https://github.com/eclipse-theia/theia/issues/8977
     const menuModel = this.menuProvider.getMenu(MAIN_MENU_BAR);
-    const menu = this.fillMenuTemplate([], menuModel, [], {
-      rootMenuPath: MAIN_MENU_BAR,
-    });
+    if (!menuModel) {
+      return [];
+    }
+    const menu = this.fillMenuTemplate(
+      [],
+      MAIN_MENU_BAR,
+      menuModel,
+      [],
+      this.contextKeyService,
+      { honorDisabled: false },
+      false
+    );
     if (isOSX) {
       menu.unshift(this.createOSXMenu());
     }
@@ -92,55 +104,25 @@ export class ElectronMainMenuFactory extends TheiaElectronMainMenuFactory {
 
   override createElectronContextMenu(
     menuPath: MenuPath,
+    menu: CompoundMenuNode,
+    contextMatcher: ContextMatcher,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     args?: any[],
     context?: HTMLElement,
-    contextKeyService?: ContextMatcher,
-    showDisabled?: boolean
+    skipSingleRootNode?: boolean
   ): MenuDto[] {
-    const menuModel = this.menuProvider.getMenu(menuPath);
-    return this.fillMenuTemplate([], menuModel, args, {
-      showDisabled,
-      context,
-      rootMenuPath: menuPath,
-      contextKeyService,
-    });
-  }
-
-  protected override async execute(
-    commandId: string,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    args: any[],
-    menuPath: MenuPath
-  ): Promise<void> {
-    try {
-      // This is workaround for https://github.com/eclipse-theia/theia/issues/446.
-      // Electron menus do not update based on the `isEnabled`, `isVisible` property of the command.
-      // We need to check if we can execute it.
-      if (this.menuCommandExecutor.isEnabled(menuPath, commandId, ...args)) {
-        await this.menuCommandExecutor.executeCommand(
-          menuPath,
-          commandId,
-          ...args
-        );
-        if (
-          this.menu &&
-          this.menuCommandExecutor.isVisible(menuPath, commandId, ...args)
-        ) {
-          const item = this.findMenuById(this.menu, commandId);
-          if (item) {
-            item.checked = this.menuCommandExecutor.isToggled(
-              menuPath,
-              commandId,
-              ...args
-            );
-            window.electronArduino.setMenu(this.menu); // overridden to call the IDE2-specific implementation.
-          }
-        }
-      }
-    } catch {
-      // no-op
-    }
+    return this.fillMenuTemplate(
+      [],
+      menuPath,
+      menu,
+      args,
+      contextMatcher,
+      {
+        showDisabled: this.showDisabled,
+        context,
+      },
+      skipSingleRootNode ?? true
+    );
   }
 
   // TODO: remove after https://github.com/eclipse-theia/theia/pull/9231
@@ -161,24 +143,48 @@ export class ElectronMainMenuFactory extends TheiaElectronMainMenuFactory {
     const label = FrontendApplicationConfigProvider.get().applicationName;
     if (!!submenu && Array.isArray(submenu)) {
       const [, , /* about */ /* preferences */ ...rest] = submenu;
-      const about = this.fillMenuTemplate(
-        [],
-        this.menuProvider.getMenu(ArduinoMenus.HELP__ABOUT_GROUP),
-        [],
-        { rootMenuPath: ArduinoMenus.HELP__ABOUT_GROUP }
+      const aboutMenu = this.menuProvider.getMenu(
+        ArduinoMenus.HELP__ABOUT_GROUP
       );
-      const preferences = this.fillMenuTemplate(
-        [],
-        this.menuProvider.getMenu(ArduinoMenus.FILE__PREFERENCES_GROUP),
-        [],
-        { rootMenuPath: ArduinoMenus.FILE__PREFERENCES_GROUP }
+      const preferencesMenu = this.menuProvider.getMenu(
+        ArduinoMenus.FILE__PREFERENCES_GROUP
       );
-      const advanced = this.fillMenuTemplate(
-        [],
-        this.menuProvider.getMenu(ArduinoMenus.FILE__ADVANCED_GROUP),
-        [],
-        { rootMenuPath: ArduinoMenus.FILE__ADVANCED_GROUP }
+      const advancedMenu = this.menuProvider.getMenu(
+        ArduinoMenus.FILE__ADVANCED_GROUP
       );
+      const about = aboutMenu
+        ? this.fillMenuTemplate(
+            [],
+            ArduinoMenus.HELP__ABOUT_GROUP,
+            aboutMenu,
+            [],
+            this.contextKeyService,
+            {},
+            true
+          )
+        : [];
+      const preferences = preferencesMenu
+        ? this.fillMenuTemplate(
+            [],
+            ArduinoMenus.FILE__PREFERENCES_GROUP,
+            preferencesMenu,
+            [],
+            this.contextKeyService,
+            {},
+            true
+          )
+        : [];
+      const advanced = advancedMenu
+        ? this.fillMenuTemplate(
+            [],
+            ArduinoMenus.FILE__ADVANCED_GROUP,
+            advancedMenu,
+            [],
+            this.contextKeyService,
+            {},
+            true
+          )
+        : [];
       return {
         label,
         submenu: [
@@ -205,64 +211,84 @@ export class ElectronMainMenuFactory extends TheiaElectronMainMenuFactory {
 
   protected override fillMenuTemplate(
     parentItems: MenuDto[],
-    menuModel: MenuNode,
+    menuPath: MenuPath,
+    menu: MenuNode,
     args: unknown[] | undefined,
-    options: ElectronMenuOptions
+    contextMatcher: ContextMatcher,
+    options: ElectronMenuOptions,
+    skipRoot: boolean
   ): MenuDto[] {
-    if (menuModel instanceof PlaceholderMenuNode) {
+    if (menu instanceof PlaceholderMenuNode) {
       parentItems.push({
-        label: menuModel.label,
+        label: menu.label,
         enabled: false,
         visible: true,
       });
-    } else {
-      this.superFillMenuTemplate(parentItems, menuModel, args, options);
+      return parentItems;
     }
-    return parentItems;
+    return this.superFillMenuTemplate(
+      parentItems,
+      menuPath,
+      menu,
+      args ?? [],
+      contextMatcher,
+      options,
+      skipRoot
+    );
   }
 
-  // Copied from 1.31.1 Theia as is to customize the enablement of the menu items.
-  // Source: https://github.com/eclipse-theia/theia/blob/5e641750af83383f2ce0cb3432ec333df70778a8/packages/core/src/electron-browser/menu/electron-main-menu-factory.ts#L132-L203
+  // Adapted from Theia 1.74 to keep Arduino's empty-submenu and enablement behavior.
   // See https://github.com/arduino/arduino-ide/issues/1533
   private superFillMenuTemplate(
     parentItems: MenuDto[],
+    menuPath: MenuPath,
     menu: MenuNode,
     args: unknown[] = [],
-    options: ElectronMenuOptions
+    contextMatcher: ContextMatcher,
+    options: ElectronMenuOptions,
+    skipRoot: boolean
   ): MenuDto[] {
     const showDisabled = options?.showDisabled !== false;
+    const honorDisabled = options?.honorDisabled !== false;
+    const effectivePath = menu.effectiveMenuPath || menuPath;
 
     if (
       CompoundMenuNode.is(menu) &&
-      this.visibleSubmenu(menu) && // customization for #569 and #655
-      this.undefinedOrMatch(
-        options.contextKeyService ?? this.contextKeyService,
-        menu.when,
-        options.context
-      )
+      this.visibleSubmenu(menu) &&
+      menu.isVisible(effectivePath, contextMatcher, options.context, ...args)
     ) {
-      const role = CompoundMenuNode.getRole(menu);
-      if (role === CompoundMenuNodeRole.Group && menu.id === 'inline') {
+      if (Group.is(menu) && menu.id === 'inline') {
         return parentItems;
       }
-      const children = CompoundMenuNode.getFlatChildren(menu.children);
-      const myItems: MenuDto[] = [];
-      children.forEach((child) =>
-        this.fillMenuTemplate(myItems, child, args, options)
-      );
-      if (myItems.length === 0) {
-        // customization for #569 and #655
-        if (!this.visibleLeafSubmenu(menu)) {
-          return parentItems;
-        }
+
+      if (menu.contextKeyOverlays) {
+        const overlays = menu.contextKeyOverlays;
+        contextMatcher = this.contextKeyService.createOverlay(
+          Object.keys(overlays).map((key) => [key, overlays[key]])
+        );
       }
-      if (role === CompoundMenuNodeRole.Submenu) {
+      const myItems: MenuDto[] = [];
+      menu.children.forEach((child) =>
+        this.fillMenuTemplate(
+          myItems,
+          [...effectivePath, child.id],
+          child,
+          args,
+          contextMatcher,
+          options,
+          false
+        )
+      );
+      if (myItems.length === 0 && !this.visibleLeafSubmenu(menu)) {
+        return parentItems;
+      }
+      if (!skipRoot && RenderedMenuNode.is(menu)) {
         parentItems.push({
           label: menu.label,
           submenu: myItems,
           enabled: !this.visibleLeafSubmenu(menu), // customization for #569 and #655
         });
-      } else if (role === CompoundMenuNodeRole.Group && menu.id !== 'inline') {
+      } else {
         if (
           parentItems.length &&
           parentItems[parentItems.length - 1].type !== 'separator'
@@ -272,78 +298,54 @@ export class ElectronMainMenuFactory extends TheiaElectronMainMenuFactory {
         parentItems.push(...myItems);
         parentItems.push({ type: 'separator' });
       }
-    } else if (menu.command) {
-      const node =
-        menu.altNode && this.context.altPressed
-          ? menu.altNode
-          : (menu as MenuNode & CommandMenuNode);
-      const commandId = node.command;
-
-      // That is only a sanity check at application startup.
-      if (!this.commandRegistry.getCommand(commandId)) {
-        console.debug(
-          `Skipping menu item with missing command: "${commandId}".`
-        );
-        return parentItems;
-      }
-
-      if (
-        !this.menuCommandExecutor.isVisible(
-          options.rootMenuPath,
-          commandId,
-          ...args
-        ) ||
-        !this.undefinedOrMatch(
-          options.contextKeyService ?? this.contextKeyService,
-          node.when,
-          options.context
-        )
-      ) {
+    } else if (CommandMenu.is(menu)) {
+      if (!menu.isVisible(effectivePath, contextMatcher, options.context, ...args)) {
         return parentItems;
       }
 
       // We should omit rendering context-menu items which are disabled.
-      if (
-        !showDisabled &&
-        !this.menuCommandExecutor.isEnabled(
-          options.rootMenuPath,
-          commandId,
-          ...args
-        )
-      ) {
+      if (!showDisabled && !menu.isEnabled(effectivePath, ...args)) {
         return parentItems;
       }
 
-      const bindings =
-        this.keybindingRegistry.getKeybindingsForCommand(commandId);
-
-      const accelerator = bindings[0] && this.acceleratorFor(bindings[0]);
+      const acceleratorParts = AcceleratorSource.is(menu)
+        ? menu.getAccelerator(options.context)
+        : [];
+      const accelerator = acceleratorParts.length
+        ? acceleratorParts.join(' ')
+        : undefined;
 
       const menuItem: MenuDto = {
-        id: node.id,
-        label: node.label,
-        type: this.commandRegistry.getToggledHandler(commandId, ...args)
-          ? 'checkbox'
-          : 'normal',
-        checked: this.commandRegistry.isToggled(commandId, ...args),
-        enabled: this.commandRegistry.isEnabled(commandId, ...args), // Unlike Theia https://github.com/eclipse-theia/theia/blob/v1.31.1/packages/core/src/electron-browser/menu/electron-main-menu-factory.ts#L183
+        id: menu.id,
+        label: menu.label,
+        type: menu.isToggled(effectivePath, ...args) ? 'checkbox' : 'normal',
+        checked: menu.isToggled(effectivePath, ...args),
+        // Unlike Theia, IDE2 keeps the command enablement even when disabled
+        // items are shown. See https://github.com/arduino/arduino-ide/issues/1533
+        enabled: menu.isEnabled(effectivePath, ...args),
         visible: true,
         accelerator,
-        execute: () => this.execute(commandId, args, options.rootMenuPath),
+        execute: async () => {
+          if (!menu.isEnabled(effectivePath, ...args)) {
+            return;
+          }
+          const wasToggled = menuItem.checked;
+          await menu.run(effectivePath, ...args);
+          const isToggled = menu.isToggled(effectivePath, ...args);
+          if (
+            this.menu &&
+            menu.isVisible(effectivePath, contextMatcher, options.context, ...args)
+          ) {
+            menuItem.type = isToggled ? 'checkbox' : 'normal';
+            menuItem.checked = isToggled;
+            if (isToggled !== wasToggled || honorDisabled) {
+              window.electronArduino.setMenu(this.menu);
+            }
+          }
+        },
       };
 
-      if (isOSX) {
-        const role = this.roleFor(node.id);
-        if (role) {
-          menuItem.role = role;
-          delete menuItem.execute;
-        }
-      }
       parentItems.push(menuItem);
-
-      if (this.commandRegistry.getToggledHandler(commandId, ...args)) {
-        this.toggledCommands.add(commandId);
-      }
     }
     return parentItems;
   }

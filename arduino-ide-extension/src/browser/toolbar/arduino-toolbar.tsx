@@ -1,11 +1,15 @@
 import React from '@theia/core/shared/react';
 import {
   TabBarToolbar,
+  TabBarToolbarAction,
   TabBarToolbarRegistry,
-  TabBarToolbarItem,
-  ReactTabBarToolbarItem,
-  RenderedToolbarItem,
+  RenderedToolbarAction,
 } from '@theia/core/lib/browser/shell/tab-bar-toolbar';
+import {
+  ReactToolbarItemImpl,
+  RenderedToolbarItemImpl,
+  TabBarToolbarItem,
+} from '@theia/core/lib/browser/shell/tab-bar-toolbar/tab-toolbar-item';
 import { CommandRegistry } from '@theia/core/lib/common/command';
 import { ReactWidget } from '@theia/core/lib/browser';
 import { LabelParser, LabelIcon } from '@theia/core/lib/browser/label-parser';
@@ -56,17 +60,27 @@ export class ArduinoToolbarComponent extends React.Component<
     }
   };
 
-  private resolveTooltip(item: RenderedToolbarItem): string {
-    const alt = (item as RenderedToolbarItem & ArduinoToolbarItemExtras)
-      .tooltipWhenShiftPressed;
-    return (this.state.shiftPressed && alt) || item.tooltip || '';
+  private renderedAction(
+    item: TabBarToolbarItem
+  ): (RenderedToolbarAction & ArduinoToolbarItemExtras) | undefined {
+    if (item instanceof RenderedToolbarItemImpl) {
+      return (item as unknown as { action: RenderedToolbarAction }).action;
+    }
+    return undefined;
   }
 
-  protected renderItem = (item: RenderedToolbarItem) => {
+  private resolveTooltip(item: TabBarToolbarItem): string {
+    const action = this.renderedAction(item);
+    const alt = action?.tooltipWhenShiftPressed;
+    return (this.state.shiftPressed && alt) || action?.tooltip || '';
+  }
+
+  protected renderItem = (item: TabBarToolbarItem) => {
+    const action = this.renderedAction(item);
     let innerText = '';
     let className = `arduino-tool-icon ${item.id}-icon`;
-    if (item.text) {
-      for (const labelPart of this.props.labelParser.parse(item.text)) {
+    if (action?.text) {
+      for (const labelPart of this.props.labelParser.parse(action.text)) {
         if (typeof labelPart !== 'string' && LabelIcon.is(labelPart)) {
           className += ` fa fa-${labelPart.name}`;
         } else {
@@ -75,7 +89,7 @@ export class ArduinoToolbarComponent extends React.Component<
       }
     }
     const command =
-      item.command && this.props.commands.getCommand(item.command);
+      action?.command && this.props.commands.getCommand(action.command);
     const cls = `${ARDUINO_TOOLBAR_ITEM_CLASS} ${
       TabBarToolbar.Styles.TAB_BAR_TOOLBAR_ITEM
     } ${command && this.props.commandIsEnabled(command.id) ? 'enabled' : ''} ${
@@ -98,7 +112,7 @@ export class ArduinoToolbarComponent extends React.Component<
               })
             }
             onMouseOut={() => this.setState({ hoveredItemId: undefined })}
-            title={isHovered ? resolvedTooltip : item.tooltip}
+            title={isHovered ? resolvedTooltip : action?.tooltip}
           >
             {innerText}
           </div>
@@ -109,10 +123,7 @@ export class ArduinoToolbarComponent extends React.Component<
 
   override render(): React.ReactNode {
     const hoveredItem = this.state.hoveredItemId
-      ? this.props.items.find(
-          (it): it is RenderedToolbarItem =>
-            (it as RenderedToolbarItem).id === this.state.hoveredItemId
-        )
+      ? this.props.items.find((it) => it.id === this.state.hoveredItemId)
       : undefined;
     const tooltipText = hoveredItem ? this.resolveTooltip(hoveredItem) : '';
     const tooltip = (
@@ -123,7 +134,7 @@ export class ArduinoToolbarComponent extends React.Component<
     const items = [
       <React.Fragment key={this.props.side + '-arduino-toolbar-tooltip'}>
         {[...this.props.items].map((item) =>
-          ReactTabBarToolbarItem.is(item)
+          item instanceof ReactToolbarItemImpl
             ? item.render()
             : this.renderItem(item)
         )}
@@ -157,7 +168,7 @@ export class ArduinoToolbar extends ReactWidget {
   protected updateItems(items: Array<TabBarToolbarItem>): void {
     this.items.clear();
     const revItems = items
-      .sort(TabBarToolbarItem.PRIORITY_COMPARATOR)
+      .sort(TabBarToolbarAction.PRIORITY_COMPARATOR)
       .reverse();
     for (const item of revItems) {
       this.items.set(item.id, item);
@@ -203,8 +214,12 @@ export class ArduinoToolbar extends ReactWidget {
 
   protected executeCommand = (e: React.MouseEvent<HTMLElement>) => {
     const item = this.items.get(e.currentTarget.id);
-    if (item && item.command) {
-      this.commands.executeCommand(item.command, this, e.target, {
+    const command =
+      item instanceof RenderedToolbarItemImpl
+        ? (item as unknown as { action: RenderedToolbarAction }).action.command
+        : undefined;
+    if (command) {
+      this.commands.executeCommand(command, this, e.target, {
         shiftKey: e.shiftKey,
       });
     }

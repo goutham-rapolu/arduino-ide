@@ -3,11 +3,11 @@ import { WorkspaceCommands } from '@theia/workspace/lib/browser/workspace-comman
 import { KeybindingRegistry } from '@theia/core/lib/browser/keybinding';
 import { FrontendApplication } from '@theia/core/lib/browser/frontend-application';
 import { FileNavigatorContribution as TheiaFileNavigatorContribution } from '@theia/navigator/lib/browser/navigator-contribution';
-import { FileNavigatorPreferences } from '@theia/navigator/lib/browser/navigator-preferences';
+import { FileNavigatorPreferences } from '@theia/navigator/lib/common/navigator-preferences';
 import { OpenerService } from '@theia/core/lib/browser/opener-service';
 import { WorkspaceService } from '@theia/workspace/lib/browser/workspace-service';
 import { FileNavigatorFilter } from '@theia/navigator/lib/browser/navigator-filter';
-import { WorkspacePreferences } from '@theia/workspace/lib/browser/workspace-preferences';
+import { WorkspacePreferences } from '@theia/workspace/lib/common/workspace-preferences';
 
 @injectable()
 export class FileNavigatorContribution extends TheiaFileNavigatorContribution {

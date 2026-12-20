@@ -4,7 +4,7 @@ import {
 } from '@theia/core/lib/browser/dialogs';
 import { ReactDialog as TheiaReactDialog } from '@theia/core/lib/browser/dialogs/react-dialog';
 import { codiconArray } from '@theia/core/lib/browser/widgets/widget';
-import type { Message } from '@theia/core/shared/@phosphor/messaging';
+import type { Message } from '@theia/core/shared/@lumino/messaging';
 import { inject, injectable } from '@theia/core/shared/inversify';
 
 @injectable()

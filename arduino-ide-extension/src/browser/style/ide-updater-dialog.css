@@ -119,6 +119,6 @@
 /* https://github.com/arduino/arduino-ide/pull/2027#issuecomment-1533174638 */
 /* https://github.com/eclipse-theia/theia/commit/1b5ff9ee459df14cedc0e8266dd02dae93fcd1bf#diff-d8d45a890507a01141c010ad4a6891edf2ae727cfa6dfe604cebbd667812cccbR68 */
 /* Use normal whitespace handling for the changelog content in the update dialog. */
-.p-Widget.dialogOverlay .dialogContent.ide-updater-dialog {
+.lm-Widget.dialogOverlay .dialogContent.ide-updater-dialog {
     white-space: normal;
 }

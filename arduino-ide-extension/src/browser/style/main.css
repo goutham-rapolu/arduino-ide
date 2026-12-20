@@ -1,5 +1,5 @@
 #theia-bottom-content-panel
-    .p-TabBar[data-orientation="horizontal"].theia-app-bottom {
+    .lm-TabBar[data-orientation="horizontal"].theia-app-bottom {
     background: var(--theia-editorGroupHeader-tabsBackground);
 }
 
@@ -13,18 +13,18 @@
     z-index: auto;
 }
 
-.p-TabBar-toolbar .item.arduino-tool-item {
+.lm-TabBar-toolbar .item.arduino-tool-item {
     margin-left: 0;
 }
 
-.p-TabBar-toolbar .item.arduino-tool-item .toggle-serial-monitor,
-.p-TabBar-toolbar .item.arduino-tool-item .arduino-save-sketch--toolbar,
-.p-TabBar-toolbar .item.arduino-tool-item .arduino-open-sketch--toolbar,
-.p-TabBar-toolbar .item.arduino-tool-item .arduino-new-sketch--toolbar {
+.lm-TabBar-toolbar .item.arduino-tool-item .toggle-serial-monitor,
+.lm-TabBar-toolbar .item.arduino-tool-item .arduino-save-sketch--toolbar,
+.lm-TabBar-toolbar .item.arduino-tool-item .arduino-open-sketch--toolbar,
+.lm-TabBar-toolbar .item.arduino-tool-item .arduino-new-sketch--toolbar {
     border-radius: 1px;
 }
 
-.p-TabBar-toolbar .item.arduino-tool-item > div {
+.lm-TabBar-toolbar .item.arduino-tool-item > div {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -32,20 +32,20 @@
     width: var(--arduino-button-height);
 }
 
-.p-TabBar-toolbar .item.arduino-tool-item .arduino-upload-sketch--toolbar,
-.p-TabBar-toolbar .item.arduino-tool-item .arduino-verify-sketch--toolbar,
-.p-TabBar-toolbar .item.arduino-tool-item .arduino-start-debug {
+.lm-TabBar-toolbar .item.arduino-tool-item .arduino-upload-sketch--toolbar,
+.lm-TabBar-toolbar .item.arduino-tool-item .arduino-verify-sketch--toolbar,
+.lm-TabBar-toolbar .item.arduino-tool-item .arduino-start-debug {
     background: var(--theia-arduino-toolbar-button-background);
 }
 
-.p-TabBar-toolbar .item.arduino-tool-item.enabled:hover > div {
+.lm-TabBar-toolbar .item.arduino-tool-item.enabled:hover > div {
     background: var(--theia-arduino-toolbar-button-hoverBackground);
 }
 
-.p-TabBar-toolbar
+.lm-TabBar-toolbar
     .item.arduino-tool-item.enabled:hover
     > div.toggle-serial-monitor,
-.p-TabBar-toolbar
+.lm-TabBar-toolbar
     .item.arduino-tool-item.enabled:hover
     > div.toggle-serial-plotter {
     background-color: var(
@@ -112,7 +112,7 @@
     justify-content: space-between;
 }
 
-.p-TabBar-toolbar.theia-arduino-toolbar {
+.lm-TabBar-toolbar.theia-arduino-toolbar {
     align-items: center;
     gap: 8px;
     margin: 0 12px;
@@ -120,7 +120,7 @@
     z-index: 0;
 }
 
-.p-TabBar-toolbar .item > div {
+.lm-TabBar-toolbar .item > div {
     text-align: center;
 }
 
@@ -128,11 +128,11 @@
     --theia-private-menubar-height: 40px; /* set the topbar height */
 }
 
-#theia-top-panel .p-TabBar-toolbar.theia-arduino-toolbar.right {
+#theia-top-panel .lm-TabBar-toolbar.theia-arduino-toolbar.right {
     justify-content: flex-start;
 }
 
-#theia-top-panel .p-TabBar-toolbar.theia-arduino-toolbar.left {
+#theia-top-panel .lm-TabBar-toolbar.theia-arduino-toolbar.left {
     min-width: 398px;
     justify-content: flex-end;
 }
@@ -152,8 +152,8 @@
     align-items: center;
     color: var(--theia-titleBar-activeBackground);
 }
-.p-TabBar.theia-app-sides .p-TabBar-tabIcon.fa-arduino-folder,
-.p-TabBar.theia-app-sides .p-TabBar-tabIcon.fa-arduino-boards {
+.lm-TabBar.theia-app-sides .lm-TabBar-tabIcon.fa-arduino-folder,
+.lm-TabBar.theia-app-sides .lm-TabBar-tabIcon.fa-arduino-boards {
     font-size: 21px;
 }
 

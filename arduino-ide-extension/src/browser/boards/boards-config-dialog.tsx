@@ -3,7 +3,7 @@ import { FrontendApplicationStateService } from '@theia/core/lib/browser/fronten
 import { Emitter } from '@theia/core/lib/common/event';
 import { nls } from '@theia/core/lib/common/nls';
 import { deepClone } from '@theia/core/lib/common/objects';
-import type { Message } from '@theia/core/shared/@phosphor/messaging';
+import type { Message } from '@theia/core/shared/@lumino/messaging';
 import {
   inject,
   injectable,
@@ -147,7 +147,7 @@ export class BoardsConfigDialog extends ReactDialog<BoardsConfigDialogState> {
             </div>
           </div>
         </div>
-        <div id="select-board-dialog" className="p-Widget ps">
+        <div id="select-board-dialog" className="lm-Widget ps">
           <div className="selectBoardContainer">
             <BoardsConfigComponent
               boardsConfig={this._boardsConfig}

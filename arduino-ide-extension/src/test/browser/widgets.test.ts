@@ -2,7 +2,7 @@ import {
   Disposable,
   DisposableCollection,
 } from '@theia/core/lib/common/disposable';
-import type { PanelLayout, Widget } from '@theia/core/shared/@phosphor/widgets';
+import type { PanelLayout, Widget } from '@theia/core/shared/@lumino/widgets';
 import { expect } from 'chai';
 import type {
   removeWidgetIfPresent,
@@ -110,12 +110,12 @@ describe('widgets', () => {
   });
 
   function newWidget(): Widget {
-    const { Widget } = require('@theia/core/shared/@phosphor/widgets');
+    const { Widget } = require('@theia/core/shared/@lumino/widgets');
     return new Widget();
   }
 
   function newPanelLayout(): PanelLayout {
-    const { PanelLayout } = require('@theia/core/shared/@phosphor/widgets');
+    const { PanelLayout } = require('@theia/core/shared/@lumino/widgets');
     return new PanelLayout();
   }
 });

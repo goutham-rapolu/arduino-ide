@@ -7,7 +7,7 @@ import {
   CHANNEL_REQUEST_RELOAD,
   MenuDto,
 } from '@theia/core/lib/electron-common/electron-api';
-import { UUID } from '@theia/core/shared/@phosphor/coreutils';
+import { UUID } from '@theia/core/shared/@lumino/coreutils';
 import type { Sketch } from '../common/protocol/sketches-service';
 import {
   CHANNEL_APP_INFO,

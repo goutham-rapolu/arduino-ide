@@ -3,7 +3,9 @@
 const path = require('node:path');
 const configs = require('./webpack.config');
 const { createCopyArduinoResourcesPlugins } = require('./webpack.base');
-const [mainWindowConfig, preloadConfig] = configs;
+const mainWindowConfig = configs.find(
+  (config) => config.entry && config.entry.bundle
+);
 
 // Use the frontend's webpack config to copy the required resources to the `./arduino-ide-extension/lib/node/resources` folder.
 mainWindowConfig.plugins?.push(
@@ -19,4 +21,5 @@ mainWindowConfig.plugins?.push(
   )
 );
 
-module.exports = [mainWindowConfig, preloadConfig];
+// Drop the backend config. Keep the main window, Monaco worker, and preload.
+module.exports = configs.filter((config) => config !== configs[configs.length - 1]);

@@ -1,10 +1,9 @@
-import { ContainerModule, interfaces } from '@theia/core/shared/inversify';
+import { ContainerModule } from '@theia/core/shared/inversify';
 import { ArduinoDaemonImpl } from './arduino-daemon-impl';
 import {
   ArduinoFirmwareUploader,
   ArduinoFirmwareUploaderPath,
 } from '../common/protocol/arduino-firmware-uploader';
-import { ILogger } from '@theia/core/lib/common/logger';
 import {
   BackendApplicationContribution,
   BackendApplication as TheiaBackendApplication,
@@ -86,13 +85,13 @@ import { PlotterBackendContribution } from './plotter/plotter-backend-contributi
 import { ArduinoLocalizationContribution } from './i18n/arduino-localization-contribution';
 import { LocalizationContribution } from '@theia/core/lib/node/i18n/localization-contribution';
 import { MonitorManagerProxyImpl } from './monitor-manager-proxy-impl';
-import { MonitorManager, MonitorManagerName } from './monitor-manager';
+import { MonitorManager } from './monitor-manager';
 import {
   MonitorManagerProxy,
   MonitorManagerProxyClient,
   MonitorManagerProxyPath,
 } from '../common/protocol/monitor-service';
-import { MonitorService, MonitorServiceName } from './monitor-service';
+import { MonitorService } from './monitor-service';
 import { MonitorSettingsProvider } from './monitor-settings/monitor-settings-provider';
 import { MonitorSettingsProviderImpl } from './monitor-settings/monitor-settings-provider-impl';
 import {
@@ -338,16 +337,6 @@ export default new ContainerModule((bind, unbind, isBound, rebind) => {
     })
   );
 
-  [
-    'daemon', // Logger for the Arduino daemon
-    'fwuploader', // Arduino Firmware uploader
-    'discovery-log', // Boards discovery
-    'config', // Logger for the CLI config reading and manipulation
-    'sketches-service', // For creating, loading, and cloning sketches
-    MonitorManagerName, // Logger for the monitor manager and its services
-    MonitorServiceName,
-  ].forEach((name) => bindChildLogger(bind, name));
-
   // Cloud sketchbook bindings
   bind(AuthenticationServiceImpl).toSelf().inSingletonScope();
   bind(AuthenticationService).toService(AuthenticationServiceImpl);
@@ -400,12 +389,3 @@ export default new ContainerModule((bind, unbind, isBound, rebind) => {
   bind(VsCodePluginScanner).toSelf().inSingletonScope();
   rebind(PluginScanner).toService(VsCodePluginScanner);
 });
-
-function bindChildLogger(bind: interfaces.Bind, name: string): void {
-  bind(ILogger)
-    .toDynamicValue(({ container }) =>
-      container.get<ILogger>(ILogger).child(name)
-    )
-    .inSingletonScope()
-    .whenTargetNamed(name);
-}

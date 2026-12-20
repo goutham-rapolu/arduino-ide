@@ -1,4 +1,4 @@
-import { UUID } from '@theia/core/shared/@phosphor/coreutils';
+import { UUID } from '@theia/core/shared/@lumino/coreutils';
 import {
   Container,
   ContainerModule,

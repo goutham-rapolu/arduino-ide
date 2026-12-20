@@ -7,7 +7,12 @@ import {
   Disposable,
   DisposableCollection,
 } from '@theia/core/lib/common/disposable';
-import { ArduinoMenus, PlaceholderMenuNode } from '../menu/arduino-menus';
+import {
+  ArduinoMenus,
+  PlaceholderMenuNode,
+  registerMenuNode,
+  unregisterMenuNode,
+} from '../menu/arduino-menus';
 import { LibraryPackage, LibraryService } from '../../common/protocol';
 import { MainMenuManager } from '../../common/main-menu-manager';
 import { LibraryListWidget } from '../library/library-list-widget';
@@ -66,7 +71,7 @@ export class IncludeLibrary extends SketchContribution {
       includeLibMenuPath,
       nls.localize('arduino/library/include', 'Include Library'),
       {
-        order: '1',
+        sortString: '1',
       }
     );
     // `Manage Libraries...` group.
@@ -144,9 +149,9 @@ export class IncludeLibrary extends SketchContribution {
         menuPath,
         libraryOrPlaceholder
       );
-      this.menuRegistry.registerMenuNode(menuPath, placeholder);
+      registerMenuNode(this.menuRegistry, menuPath, placeholder);
       return Disposable.create(() =>
-        this.menuRegistry.unregisterMenuNode(placeholder.id)
+        unregisterMenuNode(this.menuRegistry, placeholder.id)
       );
     }
     const commandId = `arduino-include-library--${libraryOrPlaceholder.name}:${libraryOrPlaceholder.author}`;

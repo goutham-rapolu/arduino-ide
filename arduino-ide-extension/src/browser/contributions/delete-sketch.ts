@@ -5,7 +5,7 @@ import { WindowService } from '@theia/core/lib/browser/window/window-service';
 import { nls } from '@theia/core/lib/common/nls';
 import type { MaybeArray } from '@theia/core/lib/common/types';
 import URI from '@theia/core/lib/common/uri';
-import type { Widget } from '@theia/core/shared/@phosphor/widgets';
+import type { Widget } from '@theia/core/shared/@lumino/widgets';
 import { inject, injectable } from '@theia/core/shared/inversify';
 import { SketchesError } from '../../common/protocol';
 import { Sketch } from '../contributions/contribution';

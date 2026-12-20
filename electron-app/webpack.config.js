@@ -1,7 +1,8 @@
 const path = require('node:path');
 const fs = require('fs');
 const webpack = require('webpack');
-const TheiaNativeWebpackPlugin = require('@theia/native-webpack-plugin');
+const TerserPlugin = require('terser-webpack-plugin');
+const { NativeWebpackPlugin: TheiaNativeWebpackPlugin } = require('@theia/bundle-plugin');
 const frontend = require('./gen-webpack.config');
 const backend = require('./gen-webpack.node.config');
 const {
@@ -10,7 +11,21 @@ const {
 } = require('./webpack.base');
 
 // https://github.com/browserify/node-util/issues/57#issuecomment-764436352
-const mainWindowConfig = frontend[0];
+function configWithEntry(configs, entryName) {
+  const config = configs.find(
+    (candidate) =>
+      candidate.entry &&
+      Object.prototype.hasOwnProperty.call(candidate.entry, entryName)
+  );
+  if (!config) {
+    throw new Error(`Missing webpack config for entry '${entryName}'`);
+  }
+  return config;
+}
+
+// Theia 1.74 inserts the Monaco editor worker between the main window and the
+// secondary window, so preload is no longer frontend[2].
+const mainWindowConfig = configWithEntry(frontend, 'bundle');
 mainWindowConfig.resolve.extensions.push('.ts');
 mainWindowConfig.resolve.fallback['util'] = require.resolve('util/');
 mainWindowConfig.plugins?.push(
@@ -21,7 +36,17 @@ mainWindowConfig.plugins?.push(
     process: 'process/browser',
   })
 );
-const preloadConfig = frontend[2];
+const editorWorkerConfig = configWithEntry(frontend, 'editor.worker');
+const preloadConfig = configWithEntry(frontend, 'preload');
+
+// Webpack 5.114 minifies with its own compressor unless a minimizer is set.
+// That compressor drops Monaco's vWithJsonSchemaRef() call, and the packaged
+// frontend then dies on getJSONSchema() of an undefined optional property.
+// Theia 1.74 expects Terser for production frontend bundles.
+for (const config of [mainWindowConfig, editorWorkerConfig, preloadConfig]) {
+  config.optimization = config.optimization || {};
+  config.optimization.minimizer = [new TerserPlugin()];
+}
 
 // Copy all the IDE2 binaries and the plotter web app.
 // XXX: For whatever reason it is important to use `unshift` instead of `push`, and execute the additional webpack plugins before the Theia contributed ones kick in. Otherwise ours do not work.
@@ -70,7 +95,13 @@ backend.config.optimization.concatenateModules = true;
 
 // Removed GZIP compression: the frontend is on the same machine as the backend.
 removeCompressionPlugin(mainWindowConfig);
+removeCompressionPlugin(editorWorkerConfig);
 removeCompressionPlugin(preloadConfig);
 
 // Do not include the `secondary-window` configuration from Theia. It's unused in IDE2, and can save up to ~30MB final app size.
-module.exports = [mainWindowConfig, preloadConfig, backend.config];
+module.exports = [
+  mainWindowConfig,
+  editorWorkerConfig,
+  preloadConfig,
+  backend.config,
+];

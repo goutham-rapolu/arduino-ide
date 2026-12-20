@@ -1,4 +1,4 @@
-import type { TabBar } from '@theia/core/shared/@phosphor/widgets';
+import type { TabBar } from '@theia/core/shared/@lumino/widgets';
 import { Saveable } from '@theia/core/lib/browser/saveable';
 import {
   TabBarRenderer as TheiaTabBarRenderer,
@@ -11,7 +11,7 @@ export class TabBarRenderer extends TheiaTabBarRenderer {
   override createTabClass(data: TabBar.IRenderData<any>): string {
     let className = super.createTabClass(data);
     if (!data.title.closable && Saveable.isDirty(data.title.owner)) {
-      className += ' p-mod-closable';
+      className += ' lm-mod-closable';
     }
     return className;
   }

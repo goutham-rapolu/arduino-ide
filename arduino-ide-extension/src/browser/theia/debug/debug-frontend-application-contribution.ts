@@ -1,9 +1,7 @@
 import { injectable } from '@theia/core/shared/inversify';
 import { MenuModelRegistry } from '@theia/core/lib/common/menu';
-import {
-  DebugFrontendApplicationContribution as TheiaDebugFrontendApplicationContribution,
-  DebugMenus,
-} from '@theia/debug/lib/browser/debug-frontend-application-contribution';
+import { DebugFrontendApplicationContribution as TheiaDebugFrontendApplicationContribution } from '@theia/debug/lib/browser/debug-frontend-application-contribution';
+import { DebugMenus } from '@theia/debug/lib/browser/debug-commands';
 import { unregisterSubmenu } from '../../menu/arduino-menus';
 
 @injectable()

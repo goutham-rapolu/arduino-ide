@@ -1,6 +1,6 @@
 import { DialogProps } from '@theia/core/lib/browser/dialogs';
 import { FrontendApplicationStateService } from '@theia/core/lib/browser/frontend-application-state';
-import type { Message } from '@theia/core/shared/@phosphor/messaging';
+import type { Message } from '@theia/core/shared/@lumino/messaging';
 import {
   inject,
   injectable,

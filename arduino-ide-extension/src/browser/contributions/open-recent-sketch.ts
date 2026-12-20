@@ -56,7 +56,7 @@ export class OpenRecentSketch extends SketchContribution {
     registry.registerSubmenu(
       ArduinoMenus.FILE__OPEN_RECENT_SUBMENU,
       nls.localize('arduino/sketch/openRecent', 'Open Recent'),
-      { order: '2' }
+      { sortString: '2' }
     );
   }
 

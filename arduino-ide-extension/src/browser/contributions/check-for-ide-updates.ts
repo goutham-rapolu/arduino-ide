@@ -26,17 +26,12 @@ export class CheckForIDEUpdates extends Contribution {
   private readonly appService: AppService;
 
   override onStart(): void {
-    this.preferences.onPreferenceChanged(
-      ({ preferenceName, newValue, oldValue }) => {
-        if (newValue !== oldValue) {
-          switch (preferenceName) {
-            case 'arduino.ide.updateChannel':
-              this.updater.init(
-                this.preferences.get('arduino.ide.updateChannel')
-              );
-          }
-        }
+    this.preferences.onPreferenceChanged(({ preferenceName }) => {
+      switch (preferenceName) {
+        case 'arduino.ide.updateChannel':
+          this.updater.init(this.preferences.get('arduino.ide.updateChannel'));
       }
+    }
     );
   }
 
